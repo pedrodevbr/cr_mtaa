@@ -1448,6 +1448,7 @@ def parse_excel(file_bytes: bytes) -> dict[str, list]:
             sit    = row[idx.get("Situação", 22)]
             dr     = row[idx.get("Data e Hora da Emissão", 24)]
             total  = row[idx.get("Total da NF-e", 66)]
+            nat_op = row[idx.get("Natureza da Operação", -1)] if "Natureza da Operação" in idx else ""
             if nf is None: continue
             if isinstance(dr, datetime):
                 date_str = dr.strftime("%d/%m/%Y")
@@ -1456,11 +1457,17 @@ def parse_excel(file_bytes: bytes) -> dict[str, list]:
                 date_str = m2.group(1) if m2 else str(dr)[:10]
             else:
                 date_str = ""
+            sit_str = str(sit or "")
+            nat_op_str = str(nat_op or "")
+            if sit_str.strip().lower() == "autorizado" and not re.search(r'\b(vendas?|vend|vnd|vda|vd)\b', nat_op_str.lower()):
+                sit_str = "Ignorada (Não é Venda)"
+
             rows.append({
                 "nf_num":  int(nf),
-                "sit":     str(sit or ""),
+                "sit":     sit_str,
                 "date":    date_str,
                 "total":   parse_val(total),
+                "nat_op":  nat_op_str,
             })
         out[cnpj] = rows
     return out
@@ -1638,7 +1645,8 @@ def run_pipeline(excel_bytes, zips_dict):
 
         # Inutilized rows (informational)
         for r in inut:
-            cr["rows"].append({**r, "status": f"ℹ️ {r['sit']}", "obs": "Não incluída no CR"})
+            obs_text = f"Natureza: {r.get('nat_op', 'N/A')}" if "Não é Venda" in str(r.get("sit", "")) else "Não incluída no CR"
+            cr["rows"].append({**r, "status": f"ℹ️ {r['sit']}", "obs": obs_text})
 
         flag = "✅" if cr["issues"] == 0 else "⚠️"
         log(f"  {flag} CNPJ {cnpj}: {cr['ok']}/{len(authorized)} OK | {cr['issues']} alertas")

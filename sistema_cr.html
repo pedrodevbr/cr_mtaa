@@ -1,744 +1,1123 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema CR – Itaipu Binacional</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-:root {
-  --bg:#0f1923; --surface:#1a2634; --surface2:#243447; --surface3:#2d4057;
-  --accent:#00a8e8; --accent2:#0077b6; --green:#2dc653; --red:#e63946;
-  --yellow:#f4a261; --text:#dde8f2; --muted:#7a90a8; --border:#2a3f55;
-  --r:10px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema CR – Itaipu Binacional</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #F4F8FC;
+      --surface: #FFFFFF;
+      --surface2: #E8F0FA;
+      --surface3: #C5D9F2;
+      --accent: #003DA5;
+      --accent2: #0055BF;
+      --green: #00A651;
+      --red: #e63946;
+      --yellow: #f4a261;
+      --text: #1a1a2e;
+      --muted: #50637a;
+      --border: #C5D9F2;
+      --r: 10px;
+    }
 
-/* ── Header ───────────────────────────── */
-.hdr{background:linear-gradient(135deg,#0d2137,#1a3a5c);border-bottom:2px solid var(--accent);padding:14px 24px;display:flex;align-items:center;gap:14px}
-.hdr-logo{width:46px;height:46px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.hdr h1{font-size:1.25rem;color:var(--accent)}
-.hdr p{font-size:.78rem;color:var(--muted)}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
 
-/* ── Layout ───────────────────────────── */
-.wrap{max-width:980px;margin:0 auto;padding:22px 18px}
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh
+    }
 
-/* ── Steps ────────────────────────────── */
-.steps{display:flex;gap:8px;margin-bottom:20px}
-.step{flex:1;padding:8px 4px;text-align:center;font-size:.75rem;border-radius:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-weight:600;transition:.2s}
-.step.active{background:rgba(0,168,232,.15);color:var(--accent);border-color:var(--accent)}
-.step.done{background:rgba(45,198,83,.1);color:var(--green);border-color:var(--green)}
+    /* ── Header ───────────────────────────── */
+    .hdr {
+      background: linear-gradient(135deg, #003DA5, #0055BF);
+      border-bottom: 2px solid var(--accent);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #FFFFFF
+    }
 
-/* ── Cards ────────────────────────────── */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
-.card-title{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+    .hdr-logo {
+      width: 46px;
+      height: 46px;
+      background: var(--green);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0
+    }
 
-/* ── Upload zones ─────────────────────── */
-.zone{position:relative;border:2px dashed var(--border);border-radius:8px;padding:18px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.zone:hover,.zone.drag{border-color:var(--accent);background:rgba(0,168,232,.05)}
-.zone.ok{border-color:var(--green);border-style:solid;background:rgba(45,198,83,.04)}
-.zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.zone-icon{font-size:26px;flex-shrink:0}
-.zone-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
-.zone-name{font-size:.82rem;font-weight:600;color:var(--green);word-break:break-all;margin-top:3px}
-.file-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--surface2);border-radius:12px;font-size:.76rem;margin:3px 2px;border:1px solid var(--border)}
-.file-chip.ok{border-color:rgba(45,198,83,.4);color:var(--green)}
+    .hdr h1 {
+      font-size: 1.25rem;
+      color: #FFFFFF
+    }
 
-/* ── Buttons ──────────────────────────── */
-.btn-run{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:8px;color:#fff;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.03em;transition:.2s}
-.btn-run:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px rgba(0,168,232,.35)}
-.btn-run:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
-.btn-reset{width:100%;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;font-weight:600;cursor:pointer;transition:.2s}
-.btn-reset:hover{border-color:var(--accent)}
+    .hdr p {
+      font-size: .78rem;
+      color: #E8F0FA
+    }
 
-/* ── Progress ─────────────────────────── */
-.prog-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:12px}
-.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .4s}
-.prog-txt{font-size:.79rem;color:var(--muted);margin-top:6px}
-.log{background:#07111a;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-family:'Cascadia Code','Consolas',monospace;font-size:.76rem;color:#6db8d4;max-height:170px;overflow-y:auto;margin-top:10px;line-height:1.5}
-.lok{color:#2dc653}.lwarn{color:#f4a261}.lerr{color:#e63946}
+    /* ── Layout ───────────────────────────── */
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 18px
+    }
 
-/* ── Stats ────────────────────────────── */
-.stat-row{display:flex;gap:10px;margin-bottom:14px}
-.stat{flex:1;background:var(--surface2);border-radius:8px;padding:12px;border-left:3px solid var(--border)}
-.stat.s-ok{border-color:var(--green)}.stat.s-warn{border-color:var(--yellow)}.stat.s-info{border-color:var(--accent)}
-.stat-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.stat-val{font-size:1.5rem;font-weight:700;margin-top:3px}
+    /* ── Steps ────────────────────────────── */
+    .steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px
+    }
 
-/* ── Table ────────────────────────────── */
-.ovf{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;font-size:.8rem}
-.tbl th{background:var(--surface2);padding:8px 10px;text-align:left;font-weight:700;border-bottom:2px solid var(--border);white-space:nowrap}
-.tbl td{padding:7px 10px;border-bottom:1px solid rgba(42,63,85,.6)}
-.tbl tr:hover td{background:rgba(255,255,255,.02)}
-.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.73rem;font-weight:700}
-.b-ok{background:rgba(45,198,83,.15);color:#2dc653}
-.b-warn{background:rgba(244,162,97,.15);color:#f4a261}
-.b-err{background:rgba(230,57,70,.15);color:#e63946}
-.b-info{background:rgba(0,168,232,.15);color:#00a8e8}
+    .step {
+      flex: 1;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: .75rem;
+      border-radius: 6px;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      transition: .2s
+    }
 
-/* ── Downloads ────────────────────────── */
-.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dl-btn{display:flex;align-items:center;gap:10px;padding:13px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.84rem;cursor:pointer;text-decoration:none;transition:.15s}
-.dl-btn:hover{border-color:var(--accent);background:rgba(0,168,232,.07)}
-.dl-all{grid-column:1/-1;background:linear-gradient(135deg,#145c2e,#1d7a3e);border-color:#2dc653;justify-content:center;font-weight:700;font-size:.94rem}
-.dl-all:hover{background:linear-gradient(135deg,#1d7a3e,#27a349)}
+    .step.active {
+      background: rgba(0, 168, 232, .15);
+      color: var(--accent);
+      border-color: var(--accent)
+    }
 
-details summary{cursor:pointer;font-size:.82rem;color:var(--muted);padding:8px 0;user-select:none}
-details summary:hover{color:var(--text)}
-details[open] summary{color:var(--text)}
+    .step.done {
+      background: rgba(45, 198, 83, .1);
+      color: var(--green);
+      border-color: var(--green)
+    }
 
-@media(max-width:620px){.dl-grid{grid-template-columns:1fr}.stat-row{flex-wrap:wrap}}
-</style>
+    /* ── Cards ────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+      margin-bottom: 14px
+    }
+
+    .card-title {
+      font-size: .82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    /* ── Upload zones ─────────────────────── */
+    .zone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      cursor: pointer;
+      transition: .2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px
+    }
+
+    .zone:hover,
+    .zone.drag {
+      border-color: var(--accent);
+      background: rgba(0, 168, 232, .05)
+    }
+
+    .zone.ok {
+      border-color: var(--green);
+      border-style: solid;
+      background: rgba(45, 198, 83, .04)
+    }
+
+    .zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%
+    }
+
+    .zone-icon {
+      font-size: 26px;
+      flex-shrink: 0
+    }
+
+    .zone-sub {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .zone-name {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--green);
+      word-break: break-all;
+      margin-top: 3px
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      background: var(--surface2);
+      border-radius: 12px;
+      font-size: .76rem;
+      margin: 3px 2px;
+      border: 1px solid var(--border)
+    }
+
+    .file-chip.ok {
+      border-color: rgba(45, 198, 83, .4);
+      color: var(--green)
+    }
+
+    /* ── Buttons ──────────────────────────── */
+    .btn-run {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .03em;
+      transition: .2s
+    }
+
+    .btn-run:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 16px rgba(0, 168, 232, .35)
+    }
+
+    .btn-run:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .btn-reset:hover {
+      border-color: var(--accent)
+    }
+
+    /* ── Progress ─────────────────────────── */
+    .prog-bar {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 12px
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 3px;
+      transition: width .4s
+    }
+
+    .prog-txt {
+      font-size: .79rem;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    .log {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: .76rem;
+      color: #1a1a2e;
+      max-height: 170px;
+      overflow-y: auto;
+      margin-top: 10px;
+      line-height: 1.5
+    }
+
+    .lok {
+      color: #2dc653
+    }
+
+    .lwarn {
+      color: #f4a261
+    }
+
+    .lerr {
+      color: #e63946
+    }
+
+    /* ── Stats ────────────────────────────── */
+    .stat-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px
+    }
+
+    .stat {
+      flex: 1;
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 12px;
+      border-left: 3px solid var(--border)
+    }
+
+    .stat.s-ok {
+      border-color: var(--green)
+    }
+
+    .stat.s-warn {
+      border-color: var(--yellow)
+    }
+
+    .stat.s-info {
+      border-color: var(--accent)
+    }
+
+    .stat-lbl {
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 3px
+    }
+
+    /* ── Table ────────────────────────────── */
+    .ovf {
+      overflow-x: auto
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem
+    }
+
+    .tbl th {
+      background: var(--surface2);
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap
+    }
+
+    .tbl td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(42, 63, 85, .6)
+    }
+
+    .tbl tr:hover td {
+      background: rgba(0, 168, 232, .05)
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 10px;
+      font-size: .73rem;
+      font-weight: 700
+    }
+
+    .b-ok {
+      background: rgba(45, 198, 83, .15);
+      color: #2dc653
+    }
+
+    .b-warn {
+      background: rgba(244, 162, 97, .15);
+      color: #f4a261
+    }
+
+    .b-err {
+      background: rgba(230, 57, 70, .15);
+      color: #e63946
+    }
+
+    .b-info {
+      background: rgba(0, 168, 232, .15);
+      color: #00a8e8
+    }
+
+    /* ── Downloads ────────────────────────── */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .dl-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 15px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .84rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: .15s
+    }
+
+    .dl-btn:hover {
+      border-color: var(--accent);
+      background: rgba(0, 168, 232, .07)
+    }
+
+    .dl-all {
+      grid-column: 1/-1;
+      background: linear-gradient(135deg, #145c2e, #1d7a3e);
+      border-color: #2dc653;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .94rem
+    }
+
+    .dl-all:hover {
+      background: linear-gradient(135deg, #1d7a3e, #27a349)
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: .82rem;
+      color: var(--muted);
+      padding: 8px 0;
+      user-select: none
+    }
+
+    details summary:hover {
+      color: var(--text)
+    }
+
+    details[open] summary {
+      color: var(--text)
+    }
+
+    @media(max-width:620px) {
+      .dl-grid {
+        grid-template-columns: 1fr
+      }
+
+      .stat-row {
+        flex-wrap: wrap
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="hdr">
-  <div class="hdr-logo">📋</div>
-  <div>
-    <h1>Sistema CR – Certificados de Recebimento</h1>
-    <p>Itaipu Binacional · Validação e preenchimento automático de notas fiscais</p>
-  </div>
-</div>
-
-<div class="wrap">
-
-  <div class="steps">
-    <div class="step active" id="st1">1 · Carregar arquivos</div>
-    <div class="step" id="st2">2 · Processar</div>
-    <div class="step" id="st3">3 · Baixar resultados</div>
+  <div class="hdr">
+    <div class="hdr-logo">📋</div>
+    <div>
+      <h1>Sistema CR – Certificados de Recebimento</h1>
+      <p>Itaipu Binacional · Validação e preenchimento automático de notas fiscais</p>
+    </div>
   </div>
 
-  <!-- ═══════ UPLOAD SECTION ═══════ -->
-  <div id="sec-upload">
+  <div class="wrap">
 
-    <!-- Excel -->
-    <div class="card">
-      <div class="card-title">📊 Relatório Excel de Notas Fiscais</div>
-      <div class="zone" id="z-excel">
-        <input type="file" accept=".xlsx,.xls" id="f-excel" onchange="onExcel(this)">
-        <span class="zone-icon" id="ico-excel">📄</span>
-        <div>
-          <div style="font-size:.86rem;font-weight:600">Relatório de Notas Itaipu (.xlsx)</div>
-          <div class="zone-sub">Deve conter abas com "(04-37)", "(05-18)", "(17-00)" etc. no nome</div>
-          <div class="zone-name" id="nm-excel">Clique ou arraste o arquivo aqui</div>
-        </div>
-      </div>
+    <div class="steps">
+      <div class="step active" id="st1">1 · Carregar arquivos</div>
+      <div class="step" id="st2">2 · Processar</div>
+      <div class="step" id="st3">3 · Baixar resultados</div>
     </div>
 
-    <!-- ZIPs -->
-    <div class="card">
-      <div class="card-title">🗜️ ZIPs com Notas Fiscais (PDFs)</div>
-      <div class="zone" id="z-zips" style="flex-direction:column;align-items:flex-start">
-        <input type="file" accept=".zip" multiple id="f-zips" onchange="onZips(this)">
-        <div style="display:flex;align-items:center;gap:12px">
-          <span class="zone-icon">📦</span>
+    <!-- ═══════ UPLOAD SECTION ═══════ -->
+    <div id="sec-upload">
+
+      <!-- Excel -->
+      <div class="card">
+        <div class="card-title">📊 Relatório Excel de Notas Fiscais</div>
+        <div class="zone" id="z-excel">
+          <input type="file" accept=".xlsx,.xls" id="f-excel" onchange="onExcel(this)">
+          <span class="zone-icon" id="ico-excel">📄</span>
           <div>
-            <div style="font-size:.86rem;font-weight:600">Arquivos ZIP (pode selecionar vários)</div>
-            <div class="zone-sub">O CNPJ é detectado automaticamente pelo nome do arquivo (ex: "CNPJ 04-37.zip")</div>
+            <div style="font-size:.86rem;font-weight:600">Relatório de Notas Itaipu (.xlsx)</div>
+            <div class="zone-sub">Deve conter abas com "(04-37)", "(05-18)", "(17-00)" etc. no nome</div>
+            <div class="zone-name" id="nm-excel">Clique ou arraste o arquivo aqui</div>
           </div>
         </div>
-        <div id="zip-chips" style="margin-top:8px"></div>
       </div>
-    </div>
 
-    <!-- Templates -->
-    <div class="card">
-      <div class="card-title">📝 Templates Word (CR) <span style="font-size:.75rem;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">— obrigatório para gerar os documentos</span></div>
-      <div class="zone" id="z-tmpl" style="flex-direction:column;align-items:flex-start">
-        <input type="file" accept=".docx" multiple id="f-tmpl" onchange="onTemplates(this)">
-        <div style="display:flex;align-items:center;gap:12px">
-          <span class="zone-icon">📑</span>
-          <div>
-            <div style="font-size:.86rem;font-weight:600">Templates .docx (pode selecionar vários)</div>
-            <div class="zone-sub">O CNPJ é detectado pelo nome do arquivo (ex: "CR - 04_37_TBT_12_2025.docx")</div>
+      <!-- ZIPs -->
+      <div class="card">
+        <div class="card-title">🗜️ ZIPs com Notas Fiscais (PDFs)</div>
+        <div class="zone" id="z-zips" style="flex-direction:column;align-items:flex-start">
+          <input type="file" accept=".zip" multiple id="f-zips" onchange="onZips(this)">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="zone-icon">📦</span>
+            <div>
+              <div style="font-size:.86rem;font-weight:600">Arquivos ZIP (pode selecionar vários)</div>
+              <div class="zone-sub">O CNPJ é detectado automaticamente pelo nome do arquivo (ex: "CNPJ 04-37.zip")</div>
+            </div>
           </div>
+          <div id="zip-chips" style="margin-top:8px"></div>
         </div>
-        <div id="tmpl-chips" style="margin-top:8px"></div>
       </div>
+
+      <!-- Templates -->
+      <div class="card">
+        <div class="card-title">📝 Templates Word (CR) <span
+            style="font-size:.75rem;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">—
+            obrigatório para gerar os documentos</span></div>
+        <div class="zone" id="z-tmpl" style="flex-direction:column;align-items:flex-start">
+          <input type="file" accept=".docx" multiple id="f-tmpl" onchange="onTemplates(this)">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="zone-icon">📑</span>
+            <div>
+              <div style="font-size:.86rem;font-weight:600">Templates .docx (pode selecionar vários)</div>
+              <div class="zone-sub">O CNPJ é detectado pelo nome do arquivo (ex: "CR - 04_37_TBT_12_2025.docx")</div>
+            </div>
+          </div>
+          <div id="tmpl-chips" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <button class="btn-run" id="btn-run" disabled onclick="runPipeline()">⚡ Validar e Gerar Certificados de
+        Recebimento</button>
+
+      <!-- Progress -->
+      <div id="sec-prog" style="display:none;margin-top:12px">
+        <div class="prog-bar">
+          <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+        </div>
+        <div class="prog-txt" id="prog-txt">Iniciando…</div>
+        <div class="log" id="log-box"></div>
+      </div>
+
     </div>
+    <!-- ═══════ END UPLOAD ═══════ -->
 
-    <button class="btn-run" id="btn-run" disabled onclick="runPipeline()">⚡ Validar e Gerar Certificados de Recebimento</button>
+    <!-- ═══════ RESULTS SECTION ═══════ -->
+    <div id="sec-results" style="display:none">
 
-    <!-- Progress -->
-    <div id="sec-prog" style="display:none;margin-top:12px">
-      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
-      <div class="prog-txt" id="prog-txt">Iniciando…</div>
-      <div class="log" id="log-box"></div>
+      <div class="card">
+        <div class="card-title">✅ Resultado da Validação</div>
+        <div class="stat-row" id="stats"></div>
+        <div id="cnpj-details"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⬇️ Baixar Arquivos</div>
+        <div class="dl-grid" id="dl-grid"></div>
+      </div>
+
+      <button class="btn-reset" onclick="resetApp()" style="margin-top:4px">🔄 Processar Novos Arquivos</button>
+
     </div>
+    <!-- ═══════ END RESULTS ═══════ -->
 
-  </div>
-  <!-- ═══════ END UPLOAD ═══════ -->
+  </div><!-- /wrap -->
 
-  <!-- ═══════ RESULTS SECTION ═══════ -->
-  <div id="sec-results" style="display:none">
+  <script>
+    // ═══════════════════════════════════════════════════════════════
+    // CONFIG
+    // ═══════════════════════════════════════════════════════════════
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    <div class="card">
-      <div class="card-title">✅ Resultado da Validação</div>
-      <div class="stat-row" id="stats"></div>
-      <div id="cnpj-details"></div>
-    </div>
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
-    <div class="card">
-      <div class="card-title">⬇️ Baixar Arquivos</div>
-      <div class="dl-grid" id="dl-grid"></div>
-    </div>
+    // ═══════════════════════════════════════════════════════════════
+    // STATE
+    // ═══════════════════════════════════════════════════════════════
+    let S = { excel: null, zips: {}, tmpls: {}, res: null };
 
-    <button class="btn-reset" onclick="resetApp()" style="margin-top:4px">🔄 Processar Novos Arquivos</button>
-
-  </div>
-  <!-- ═══════ END RESULTS ═══════ -->
-
-</div><!-- /wrap -->
-
-<script>
-// ═══════════════════════════════════════════════════════════════
-// CONFIG
-// ═══════════════════════════════════════════════════════════════
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-
-// ═══════════════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════════════
-let S = { excel: null, zips: {}, tmpls: {}, res: null };
-
-// ═══════════════════════════════════════════════════════════════
-// FILE HANDLERS
-// ═══════════════════════════════════════════════════════════════
-function onExcel(inp) {
-  const f = inp.files[0]; if (!f) return;
-  S.excel = f;
-  id('nm-excel').textContent = f.name;
-  id('z-excel').classList.add('ok');
-  id('ico-excel').textContent = '✅';
-  checkReady();
-}
-
-function onZips(inp) {
-  for (const f of inp.files) {
-    const m = f.name.match(/(\d{2}[-]\d{2})/);
-    S.zips[m ? m[1] : f.name.replace('.zip','')] = f;
-  }
-  renderChips('zip-chips', S.zips, '📦');
-  id('z-zips').classList.add('ok');
-  checkReady();
-}
-
-function onTemplates(inp) {
-  for (const f of inp.files) {
-    const m = f.name.match(/(\d{2}[_-]\d{2})/);
-    if (m) S.tmpls[m[1].replace('_','-')] = f;
-  }
-  renderChips('tmpl-chips', S.tmpls, '📑');
-  id('z-tmpl').classList.add('ok');
-  checkReady();
-}
-
-function renderChips(containerId, dict, icon) {
-  id(containerId).innerHTML = Object.entries(dict).map(([k,f]) =>
-    `<span class="file-chip ok">${icon} <strong>CNPJ ${k}</strong>: ${f.name}</span>`
-  ).join('');
-}
-
-function checkReady() {
-  const ok = S.excel && Object.keys(S.zips).length > 0 && Object.keys(S.tmpls).length > 0;
-  id('btn-run').disabled = !ok;
-}
-
-// ── Drag-and-drop ─────────────────────────────────────────────
-function setupDrop(zoneId, handler) {
-  const z = id(zoneId);
-  z.addEventListener('dragover',  e => { e.preventDefault(); z.classList.add('drag'); });
-  z.addEventListener('dragleave', () => z.classList.remove('drag'));
-  z.addEventListener('drop', e => {
-    e.preventDefault();
-    z.classList.remove('drag');
-    handler({ files: e.dataTransfer.files });
-  });
-}
-setupDrop('z-excel', onExcel);
-setupDrop('z-zips',  onZips);
-setupDrop('z-tmpl',  onTemplates);
-
-// ═══════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════
-function id(i) { return document.getElementById(i); }
-
-function parseVal(v) {
-  if (v === null || v === undefined) return 0;
-  if (typeof v === 'number') return v;
-  v = String(v).trim().replace(/\s/g,'');
-  if (v.includes('.') && v.includes(',')) v = v.replace(/\./g,'').replace(',','.');
-  else if (v.includes(',')) v = v.replace(',','.');
-  return parseFloat(v) || 0;
-}
-
-function fmtBRL(v) {
-  return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function setProgress(pct, txt) {
-  id('prog-fill').style.width = pct + '%';
-  id('prog-txt').textContent = txt;
-}
-
-function lg(msg, t = '') {
-  const cls = t === 'ok' ? 'lok' : t === 'warn' ? 'lwarn' : t === 'err' ? 'lerr' : '';
-  const box = id('log-box');
-  box.innerHTML += `<div${cls ? ` class="${cls}"` : ''}>${msg}</div>`;
-  box.scrollTop = box.scrollHeight;
-}
-
-function setStep(n) {
-  ['st1','st2','st3'].forEach((sid, i) => {
-    const el = id(sid);
-    el.className = 'step' + (i+1 < n ? ' done' : i+1 === n ? ' active' : '');
-  });
-}
-
-// ═══════════════════════════════════════════════════════════════
-// PDF EXTRACTION
-// ═══════════════════════════════════════════════════════════════
-async function pdfToText(buf) {
-  const doc = await pdfjsLib.getDocument({ data: buf }).promise;
-  const pg  = await doc.getPage(1);
-  const tc  = await pg.getTextContent();
-  // Reconstruct lines by Y position
-  const lmap = {};
-  for (const item of tc.items) {
-    if (!item.str) continue;
-    const y = Math.round(item.transform[5] / 4) * 4;
-    (lmap[y] = lmap[y] || []).push({ x: item.transform[4], s: item.str });
-  }
-  return Object.keys(lmap).map(Number).sort((a,b) => b-a)
-    .map(y => lmap[y].sort((a,b) => a.x-b.x).map(i => i.s).join(''))
-    .join('\n');
-}
-
-function parseNfFromText(text, filename) {
-  // NF number: positions 25–33 of DANFE filename (access key)
-  const base = filename.replace('.pdf','');
-  const nfNum = base.length >= 34 ? parseInt(base.substring(25, 34), 10) : null;
-
-  // Date of emission: after destination CNPJ 00.395.988/0012-98
-  let date = null;
-  const dm = text.match(/00\.395\.988\/0012-98\s*(\d{2}\/\d{2}\/\d{4})/);
-  if (dm) date = dm[1];
-
-  // Total value: "Valor Líquido: 1.234,56"
-  let total = null;
-  const tm = text.match(/Valor\s*L[íi]quido[:\s]*([\d.,]+)/);
-  if (tm) total = parseVal(tm[1]);
-
-  return { nfNum, date, total };
-}
-
-async function processPdfs(zipData, cnpj, onProgress) {
-  const entries = Object.entries(zipData.files)
-    .filter(([n]) => n.toLowerCase().endsWith('.pdf'));
-
-  const BATCH = 6;
-  const result = {};
-  for (let i = 0; i < entries.length; i += BATCH) {
-    const batch = entries.slice(i, i + BATCH);
-    await Promise.all(batch.map(async ([fname, entry]) => {
-      try {
-        const buf = await entry.async('arraybuffer');
-        const text = await pdfToText(buf);
-        const basename = fname.split('/').pop();
-        const data = parseNfFromText(text, basename);
-        if (data.nfNum) result[data.nfNum] = data;
-      } catch(e) {
-        lg(`  ⚠️ Falha ao ler ${fname.split('/').pop()}: ${e.message}`, 'warn');
-      }
-    }));
-    onProgress(Math.min(i + BATCH, entries.length), entries.length);
-  }
-  return result;
-}
-
-// ═══════════════════════════════════════════════════════════════
-// EXCEL PARSING
-// ═══════════════════════════════════════════════════════════════
-async function parseExcel(file) {
-  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-  const out = {};
-
-  for (const sheetName of wb.SheetNames) {
-    const m = sheetName.match(/\((\d{2}-\d{2})\)/);
-    if (!m) continue;
-    const cnpj = m[1];
-    const ws = wb.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, cellDates: true });
-    if (!rows.length) continue;
-
-    const hdrs = rows[0];
-    const iNF    = hdrs.findIndex(h => h && String(h).includes('Número da NF-e'));
-    const iSit   = hdrs.findIndex(h => h && String(h).includes('Situação'));
-    const iDate  = hdrs.findIndex(h => h && String(h).includes('Data e Hora da Emissão'));
-    const iTotal = hdrs.findIndex(h => h && String(h).includes('Total da NF-e'));
-
-    const nfRows = [];
-    for (let ri = 1; ri < rows.length; ri++) {
-      const row = rows[ri];
-      if (!row[iNF]) continue;
-      const nfNum = parseInt(String(row[iNF]), 10);
-      const sit   = row[iSit] ? String(row[iSit]).trim() : '';
-
-      // Date: could be a JS Date object or string
-      let dateStr = '';
-      const dr = row[iDate];
-      if (dr instanceof Date) {
-        dateStr = `${String(dr.getDate()).padStart(2,'0')}/${String(dr.getMonth()+1).padStart(2,'0')}/${dr.getFullYear()}`;
-      } else if (dr) {
-        const dm2 = String(dr).match(/(\d{2}\/\d{2}\/\d{4})/);
-        if (dm2) dateStr = dm2[1];
-      }
-
-      nfRows.push({ nfNum, sit, date: dateStr, total: parseVal(row[iTotal]) });
+    // ═══════════════════════════════════════════════════════════════
+    // FILE HANDLERS
+    // ═══════════════════════════════════════════════════════════════
+    function onExcel(inp) {
+      const f = inp.files[0]; if (!f) return;
+      S.excel = f;
+      id('nm-excel').textContent = f.name;
+      id('z-excel').classList.add('ok');
+      id('ico-excel').textContent = '✅';
+      checkReady();
     }
-    out[cnpj] = nfRows;
-  }
-  return out;
-}
 
-// ═══════════════════════════════════════════════════════════════
-// DOCX MANIPULATION
-// ═══════════════════════════════════════════════════════════════
-function setTcText(tc, text, doc) {
-  const paras = tc.getElementsByTagNameNS(W, 'p');
-  if (!paras.length) return;
-  const para = paras[0];
-  const runs = Array.from(para.getElementsByTagNameNS(W, 'r'));
-
-  if (!runs.length) {
-    // Create a minimal run
-    const r = doc.createElementNS(W, 'w:r');
-    const t = doc.createElementNS(W, 'w:t');
-    t.textContent = text;
-    r.appendChild(t); para.appendChild(r);
-    return;
-  }
-  // Keep first run, remove rest
-  const tNodes = runs[0].getElementsByTagNameNS(W, 't');
-  if (tNodes.length) {
-    tNodes[0].textContent = text;
-  } else {
-    const t = doc.createElementNS(W, 'w:t');
-    t.textContent = text;
-    runs[0].appendChild(t);
-  }
-  for (let i = 1; i < runs.length; i++) para.removeChild(runs[i]);
-}
-
-function patchDocXml(xmlStr, nfRows) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(xmlStr, 'application/xml');
-
-  if (doc.querySelector('parsererror'))
-    throw new Error('XML inválido no template');
-
-  const tbls = doc.getElementsByTagNameNS(W, 'tbl');
-  if (!tbls.length) throw new Error('Nenhuma tabela encontrada');
-  const tbl = tbls[0];
-
-  const allRows = Array.from(tbl.getElementsByTagNameNS(W, 'tr'));
-  let headerRow = null, pracaRow = null;
-
-  for (const row of allRows) {
-    const txt = row.textContent;
-    if (!headerRow && txt.includes('NÚMERO DA NOTA FISCAL')) headerRow = row;
-    if (txt.includes('PRAÇA DE PAGAMENTO')) { pracaRow = row; break; }
-  }
-  if (!headerRow) throw new Error('Linha de cabeçalho não encontrada');
-  if (!pracaRow)  throw new Error('Linha PRAÇA DE PAGAMENTO não encontrada');
-
-  // Find footer start: skip blank rows before PRAÇA
-  let footerStart = pracaRow;
-  let prev = pracaRow.previousElementSibling;
-  while (prev && !prev.textContent.trim()) {
-    footerStart = prev;
-    prev = prev.previousElementSibling;
-  }
-
-  // Clone first data row BEFORE deleting
-  const firstDataRow = headerRow.nextElementSibling;
-  if (!firstDataRow || firstDataRow === footerStart)
-    throw new Error('Template não contém linhas de dados');
-  const tmplTr = firstDataRow.cloneNode(true);
-
-  // Delete all existing data rows
-  let cur = headerRow.nextElementSibling;
-  while (cur && cur !== footerStart) {
-    const nxt = cur.nextElementSibling;
-    cur.parentNode.removeChild(cur);
-    cur = nxt;
-  }
-
-  // Insert new rows
-  for (let i = 0; i < nfRows.length; i++) {
-    const row = nfRows[i];
-    const newTr = tmplTr.cloneNode(true);
-    const tcs = newTr.getElementsByTagNameNS(W, 'tc');
-    // TC layout: [0]=blank/vmerge, [1]=ITEM, [2]=NF, [3]=DATE, [4]=VALOR
-    if (tcs.length >= 5) {
-      setTcText(tcs[1], String(i + 1), doc);
-      setTcText(tcs[2], String(row.nfNum), doc);
-      setTcText(tcs[3], row.date, doc);
-      setTcText(tcs[4], fmtBRL(row.total), doc);
+    function onZips(inp) {
+      for (const f of inp.files) {
+        const m = f.name.match(/(\d{2}[-]\d{2})/);
+        S.zips[m ? m[1] : f.name.replace('.zip', '')] = f;
+      }
+      renderChips('zip-chips', S.zips, '📦');
+      id('z-zips').classList.add('ok');
+      checkReady();
     }
-    tbl.insertBefore(newTr, footerStart);
-  }
 
-  return new XMLSerializer().serializeToString(doc);
-}
+    function onTemplates(inp) {
+      for (const f of inp.files) {
+        const m = f.name.match(/(\d{2}[_-]\d{2})/);
+        if (m) S.tmpls[m[1].replace('_', '-')] = f;
+      }
+      renderChips('tmpl-chips', S.tmpls, '📑');
+      id('z-tmpl').classList.add('ok');
+      checkReady();
+    }
 
-async function fillTemplate(tmplFile, nfRows) {
-  const zip  = await JSZip.loadAsync(await tmplFile.arrayBuffer());
-  const xml  = await zip.file('word/document.xml').async('string');
-  const patched = patchDocXml(xml, nfRows);
-  zip.file('word/document.xml', patched);
-  return zip.generateAsync({
-    type: 'blob',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  });
-}
+    function renderChips(containerId, dict, icon) {
+      id(containerId).innerHTML = Object.entries(dict).map(([k, f]) =>
+        `<span class="file-chip ok">${icon} <strong>CNPJ ${k}</strong>: ${f.name}</span>`
+      ).join('');
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// EXCEL REPORT
-// ═══════════════════════════════════════════════════════════════
-function makeReport(results) {
-  const wb = XLSX.utils.book_new();
+    function checkReady() {
+      const ok = S.excel && Object.keys(S.zips).length > 0 && Object.keys(S.tmpls).length > 0;
+      id('btn-run').disabled = !ok;
+    }
 
-  // Summary
-  const sumData = [
-    ['Validação de Notas Fiscais – Relatório'],
-    [],
-    ['CNPJ','NFs Autorizadas','OK','Alertas','Total (R$)'],
-    ...results.map(r => {
-      const auth = r.rows.filter(x => x.sit !== '—').length;
-      return [`CNPJ ${r.cnpj}`, auth, r.ok, r.issues, fmtBRL(r.total)];
-    }),
-  ];
-  const wsSum = XLSX.utils.aoa_to_sheet(sumData);
-  wsSum['!cols'] = [{wch:12},{wch:18},{wch:10},{wch:10},{wch:20}];
-  XLSX.utils.book_append_sheet(wb, wsSum, 'Resumo');
-
-  // Per-CNPJ
-  for (const r of results) {
-    const data = [
-      ['Nº NF','Data (Excel)','Valor Excel (R$)','Status','Observação'],
-      ...r.rows.map(row => [row.nfNum, row.date, fmtBRL(row.total), row.status, row.obs])
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(data);
-    ws['!cols'] = [{wch:10},{wch:14},{wch:20},{wch:14},{wch:50}];
-    XLSX.utils.book_append_sheet(wb, ws, `CNPJ ${r.cnpj}`);
-  }
-
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-  return new Blob([out], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  });
-}
-
-// ═══════════════════════════════════════════════════════════════
-// MAIN PIPELINE
-// ═══════════════════════════════════════════════════════════════
-async function runPipeline() {
-  id('btn-run').disabled = true;
-  id('sec-prog').style.display = 'block';
-  id('log-box').innerHTML = '';
-  setStep(2);
-
-  try {
-    // 1 ── Parse Excel ──────────────────────────────────────────
-    setProgress(5, 'Lendo arquivo Excel…');
-    lg('📊 Lendo relatório Excel…');
-    const exData = await parseExcel(S.excel);
-    const cnpjs  = Object.keys(exData);
-    lg(`✅ Excel lido: ${cnpjs.map(c => `CNPJ ${c} (${exData[c].filter(r=>r.sit==='Autorizado').length} autorizadas)`).join(', ')}`, 'ok');
-    setProgress(12, 'Excel processado');
-
-    // 2 ── Process ZIPs ─────────────────────────────────────────
-    const allPdf = {}; // { cnpj: { nfNum: data } }
-    const zipList = Object.entries(S.zips);
-    let zi = 0;
-
-    for (const [cnpj, zipFile] of zipList) {
-      lg(`📦 Extraindo ZIP CNPJ ${cnpj}: ${zipFile.name}`);
-      const zipData = await JSZip.loadAsync(await zipFile.arrayBuffer());
-      const pdfCount = Object.keys(zipData.files).filter(n => n.toLowerCase().endsWith('.pdf')).length;
-      lg(`  → ${pdfCount} PDFs encontrados`);
-
-      const BASE = 12 + (zi / zipList.length) * 58;
-      const RANGE = 58 / zipList.length;
-
-      allPdf[cnpj] = await processPdfs(zipData, cnpj, (done, total) => {
-        setProgress(BASE + (done/total)*RANGE, `CNPJ ${cnpj}: ${done}/${total} PDFs`);
+    // ── Drag-and-drop ─────────────────────────────────────────────
+    function setupDrop(zoneId, handler) {
+      const z = id(zoneId);
+      z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
+      z.addEventListener('dragleave', () => z.classList.remove('drag'));
+      z.addEventListener('drop', e => {
+        e.preventDefault();
+        z.classList.remove('drag');
+        handler({ files: e.dataTransfer.files });
       });
-      lg(`  → ${Object.keys(allPdf[cnpj]).length} PDFs processados`, 'ok');
-      zi++;
+    }
+    setupDrop('z-excel', onExcel);
+    setupDrop('z-zips', onZips);
+    setupDrop('z-tmpl', onTemplates);
+
+    // ═══════════════════════════════════════════════════════════════
+    // HELPERS
+    // ═══════════════════════════════════════════════════════════════
+    function id(i) { return document.getElementById(i); }
+
+    function parseVal(v) {
+      if (v === null || v === undefined) return 0;
+      if (typeof v === 'number') return v;
+      v = String(v).trim().replace(/\s/g, '');
+      if (v.includes('.') && v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+      else if (v.includes(',')) v = v.replace(',', '.');
+      return parseFloat(v) || 0;
     }
 
-    // 3 ── Validate ─────────────────────────────────────────────
-    setProgress(72, 'Validando notas fiscais…');
-    lg('🔍 Validando…');
-
-    const results = [];
-    let totalOk = 0, totalIssues = 0, grandTotal = 0;
-
-    for (const cnpj of cnpjs) {
-      const authorized = (exData[cnpj] || []).filter(r => r.sit === 'Autorizado');
-      const inut       = (exData[cnpj] || []).filter(r => r.sit !== 'Autorizado');
-      const pdfMap     = allPdf[cnpj] || {};
-      const cr = { cnpj, rows: [], ok: 0, issues: 0, total: 0 };
-
-      for (const exRow of authorized) {
-        const pdf = pdfMap[exRow.nfNum];
-        if (!pdf) {
-          cr.rows.push({ ...exRow, status:'PDF_AUSENTE', obs:'PDF não encontrado no ZIP' });
-          cr.issues++; totalIssues++;
-          continue;
-        }
-        const errs = [];
-        if (pdf.date && exRow.date && pdf.date !== exRow.date)
-          errs.push(`Data: Excel=${exRow.date} PDF=${pdf.date}`);
-        if (pdf.total !== null && Math.abs(pdf.total - exRow.total) > 0.05)
-          errs.push(`Valor: Excel=${fmtBRL(exRow.total)} PDF=${fmtBRL(pdf.total)}`);
-
-        if (errs.length) {
-          cr.rows.push({ ...exRow, status:'DIVERGENCIA', obs:errs.join(' | ') });
-          cr.issues++; totalIssues++;
-        } else {
-          cr.rows.push({ ...exRow, status:'OK', obs:'Validado' });
-          cr.ok++; totalOk++;
-        }
-        cr.total += exRow.total;
-        grandTotal += exRow.total;
-      }
-
-      // Extra PDFs (in ZIP but not authorized in Excel)
-      const authSet = new Set(authorized.map(r => r.nfNum));
-      for (const nfNum of Object.keys(pdfMap).map(Number)) {
-        if (!authSet.has(nfNum)) {
-          cr.rows.push({
-            nfNum, date: pdfMap[nfNum].date||'—', total: pdfMap[nfNum].total||0,
-            sit:'—', status:'PDF_EXTRA', obs:'PDF no ZIP mas NF não Autorizada no Excel'
-          });
-          cr.issues++; totalIssues++;
-        }
-      }
-
-      // Inutilized (informational)
-      for (const r of inut) {
-        cr.rows.push({ ...r, status:`INFO_${r.sit.toUpperCase().replace(' ','_')}`, obs:`NF ${r.sit} – não incluída no CR` });
-      }
-
-      const flag = cr.issues === 0 ? '' : ' ⚠️';
-      lg(`  CNPJ ${cnpj}: ${cr.ok}/${authorized.length} OK${flag ? ` | ${cr.issues} alertas` : ''}`, cr.issues === 0 ? 'ok' : 'warn');
-      results.push(cr);
+    function fmtBRL(v) {
+      return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // 4 ── Fill Word templates ──────────────────────────────────
-    setProgress(78, 'Preenchendo templates Word…');
-    lg('📝 Gerando Certificados de Recebimento…');
+    function setProgress(pct, txt) {
+      id('prog-fill').style.width = pct + '%';
+      id('prog-txt').textContent = txt;
+    }
 
-    const outputFiles = [];
-    let ti = 0;
-    for (const cr of results) {
-      const tmpl = S.tmpls[cr.cnpj];
-      if (!tmpl) {
-        lg(`  ⚠️ CNPJ ${cr.cnpj}: template não carregado, pulando`, 'warn');
-        continue;
+    function lg(msg, t = '') {
+      const cls = t === 'ok' ? 'lok' : t === 'warn' ? 'lwarn' : t === 'err' ? 'lerr' : '';
+      const box = id('log-box');
+      box.innerHTML += `<div${cls ? ` class="${cls}"` : ''}>${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setStep(n) {
+      ['st1', 'st2', 'st3'].forEach((sid, i) => {
+        const el = id(sid);
+        el.className = 'step' + (i + 1 < n ? ' done' : i + 1 === n ? ' active' : '');
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // PDF EXTRACTION
+    // ═══════════════════════════════════════════════════════════════
+    async function pdfToText(buf) {
+      const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pg = await doc.getPage(1);
+      const tc = await pg.getTextContent();
+      // Reconstruct lines by Y position
+      const lmap = {};
+      for (const item of tc.items) {
+        if (!item.str) continue;
+        const y = Math.round(item.transform[5] / 4) * 4;
+        (lmap[y] = lmap[y] || []).push({ x: item.transform[4], s: item.str });
       }
+      return Object.keys(lmap).map(Number).sort((a, b) => b - a)
+        .map(y => lmap[y].sort((a, b) => a.x - b.x).map(i => i.s).join(''))
+        .join('\n');
+    }
+
+    function parseNfFromText(text, filename) {
+      // NF number: positions 25–33 of DANFE filename (access key)
+      const base = filename.replace('.pdf', '');
+      const nfNum = base.length >= 34 ? parseInt(base.substring(25, 34), 10) : null;
+
+      // Date of emission: after destination CNPJ 00.395.988/0012-98
+      let date = null;
+      const dm = text.match(/00\.395\.988\/0012-98\s*(\d{2}\/\d{2}\/\d{4})/);
+      if (dm) date = dm[1];
+
+      // Total value: "Valor Líquido: 1.234,56"
+      let total = null;
+      const tm = text.match(/Valor\s*L[íi]quido[:\s]*([\d.,]+)/);
+      if (tm) total = parseVal(tm[1]);
+
+      return { nfNum, date, total };
+    }
+
+    async function processPdfs(zipData, cnpj, onProgress) {
+      const entries = Object.entries(zipData.files)
+        .filter(([n]) => n.toLowerCase().endsWith('.pdf'));
+
+      const BATCH = 6;
+      const result = {};
+      for (let i = 0; i < entries.length; i += BATCH) {
+        const batch = entries.slice(i, i + BATCH);
+        await Promise.all(batch.map(async ([fname, entry]) => {
+          try {
+            const buf = await entry.async('arraybuffer');
+            const text = await pdfToText(buf);
+            const basename = fname.split('/').pop();
+            const data = parseNfFromText(text, basename);
+            if (data.nfNum) result[data.nfNum] = data;
+          } catch (e) {
+            lg(`  ⚠️ Falha ao ler ${fname.split('/').pop()}: ${e.message}`, 'warn');
+          }
+        }));
+        onProgress(Math.min(i + BATCH, entries.length), entries.length);
+      }
+      return result;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // EXCEL PARSING
+    // ═══════════════════════════════════════════════════════════════
+    async function parseExcel(file) {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      const out = {};
+
+      for (const sheetName of wb.SheetNames) {
+        const m = sheetName.match(/\((\d{2}-\d{2})\)/);
+        if (!m) continue;
+        const cnpj = m[1];
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, cellDates: true });
+        if (!rows.length) continue;
+
+        const hdrs = rows[0];
+        const iNF = hdrs.findIndex(h => h && String(h).includes('Número da NF-e'));
+        const iSit = hdrs.findIndex(h => h && String(h).includes('Situação'));
+        const iDate = hdrs.findIndex(h => h && String(h).includes('Data e Hora da Emissão'));
+        const iTotal = hdrs.findIndex(h => h && String(h).includes('Total da NF-e'));
+        const iNat = hdrs.findIndex(h => h && String(h).includes('Natureza da Operação'));
+
+        const nfRows = [];
+        for (let ri = 1; ri < rows.length; ri++) {
+          const row = rows[ri];
+          if (!row[iNF]) continue;
+          const nfNum = parseInt(String(row[iNF]), 10);
+          const sit = row[iSit] ? String(row[iSit]).trim() : '';
+
+          // Date: could be a JS Date object or string
+          let dateStr = '';
+          const dr = row[iDate];
+          if (dr instanceof Date) {
+            dateStr = `${String(dr.getDate()).padStart(2, '0')}/${String(dr.getMonth() + 1).padStart(2, '0')}/${dr.getFullYear()}`;
+          } else if (dr) {
+            const dm2 = String(dr).match(/(\d{2}\/\d{2}\/\d{4})/);
+            if (dm2) dateStr = dm2[1];
+          }
+
+          const natOp = iNat >= 0 && row[iNat] ? String(row[iNat]).trim() : '';
+          let sit_str = String(sit || '');
+          if (sit_str.trim().toLowerCase() === 'autorizado' && !/\b(vendas?|vend|vnd|vda|vd)\b/i.test(natOp)) {
+            sit_str = 'Ignorada (Não é Venda)';
+          }
+
+          nfRows.push({ nfNum, sit: sit_str, date: dateStr, total: parseVal(row[iTotal]), natOp: natOp });
+        }
+        out[cnpj] = nfRows;
+      }
+      return out;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // DOCX MANIPULATION
+    // ═══════════════════════════════════════════════════════════════
+    function setTcText(tc, text, doc) {
+      const paras = tc.getElementsByTagNameNS(W, 'p');
+      if (!paras.length) return;
+      const para = paras[0];
+      const runs = Array.from(para.getElementsByTagNameNS(W, 'r'));
+
+      if (!runs.length) {
+        // Create a minimal run
+        const r = doc.createElementNS(W, 'w:r');
+        const t = doc.createElementNS(W, 'w:t');
+        t.textContent = text;
+        r.appendChild(t); para.appendChild(r);
+        return;
+      }
+      // Keep first run, remove rest
+      const tNodes = runs[0].getElementsByTagNameNS(W, 't');
+      if (tNodes.length) {
+        tNodes[0].textContent = text;
+      } else {
+        const t = doc.createElementNS(W, 'w:t');
+        t.textContent = text;
+        runs[0].appendChild(t);
+      }
+      for (let i = 1; i < runs.length; i++) para.removeChild(runs[i]);
+    }
+
+    function patchDocXml(xmlStr, nfRows) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlStr, 'application/xml');
+
+      if (doc.querySelector('parsererror'))
+        throw new Error('XML inválido no template');
+
+      const tbls = doc.getElementsByTagNameNS(W, 'tbl');
+      if (!tbls.length) throw new Error('Nenhuma tabela encontrada');
+      const tbl = tbls[0];
+
+      const allRows = Array.from(tbl.getElementsByTagNameNS(W, 'tr'));
+      let headerRow = null, pracaRow = null;
+
+      for (const row of allRows) {
+        const txt = row.textContent;
+        if (!headerRow && txt.includes('NÚMERO DA NOTA FISCAL')) headerRow = row;
+        if (txt.includes('PRAÇA DE PAGAMENTO')) { pracaRow = row; break; }
+      }
+      if (!headerRow) throw new Error('Linha de cabeçalho não encontrada');
+      if (!pracaRow) throw new Error('Linha PRAÇA DE PAGAMENTO não encontrada');
+
+      // Find footer start: skip blank rows before PRAÇA
+      let footerStart = pracaRow;
+      let prev = pracaRow.previousElementSibling;
+      while (prev && !prev.textContent.trim()) {
+        footerStart = prev;
+        prev = prev.previousElementSibling;
+      }
+
+      // Clone first data row BEFORE deleting
+      const firstDataRow = headerRow.nextElementSibling;
+      if (!firstDataRow || firstDataRow === footerStart)
+        throw new Error('Template não contém linhas de dados');
+      const tmplTr = firstDataRow.cloneNode(true);
+
+      // Delete all existing data rows
+      let cur = headerRow.nextElementSibling;
+      while (cur && cur !== footerStart) {
+        const nxt = cur.nextElementSibling;
+        cur.parentNode.removeChild(cur);
+        cur = nxt;
+      }
+
+      // Insert new rows
+      for (let i = 0; i < nfRows.length; i++) {
+        const row = nfRows[i];
+        const newTr = tmplTr.cloneNode(true);
+        const tcs = newTr.getElementsByTagNameNS(W, 'tc');
+        // TC layout: [0]=blank/vmerge, [1]=ITEM, [2]=NF, [3]=DATE, [4]=VALOR
+        if (tcs.length >= 5) {
+          setTcText(tcs[1], String(i + 1), doc);
+          setTcText(tcs[2], String(row.nfNum), doc);
+          setTcText(tcs[3], row.date, doc);
+          setTcText(tcs[4], fmtBRL(row.total), doc);
+        }
+        tbl.insertBefore(newTr, footerStart);
+      }
+
+      return new XMLSerializer().serializeToString(doc);
+    }
+
+    async function fillTemplate(tmplFile, nfRows) {
+      const zip = await JSZip.loadAsync(await tmplFile.arrayBuffer());
+      const xml = await zip.file('word/document.xml').async('string');
+      const patched = patchDocXml(xml, nfRows);
+      zip.file('word/document.xml', patched);
+      return zip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // EXCEL REPORT
+    // ═══════════════════════════════════════════════════════════════
+    function makeReport(results) {
+      const wb = XLSX.utils.book_new();
+
+      // Summary
+      const sumData = [
+        ['Validação de Notas Fiscais – Relatório'],
+        [],
+        ['CNPJ', 'NFs Autorizadas', 'OK', 'Alertas', 'Total (R$)'],
+        ...results.map(r => {
+          const auth = r.rows.filter(x => x.sit !== '—').length;
+          return [`CNPJ ${r.cnpj}`, auth, r.ok, r.issues, fmtBRL(r.total)];
+        }),
+      ];
+      const wsSum = XLSX.utils.aoa_to_sheet(sumData);
+      wsSum['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 20 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, 'Resumo');
+
+      // Per-CNPJ
+      for (const r of results) {
+        const data = [
+          ['Nº NF', 'Data (Excel)', 'Valor Excel (R$)', 'Status', 'Observação'],
+          ...r.rows.map(row => [row.nfNum, row.date, fmtBRL(row.total), row.status, row.obs])
+        ];
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        ws['!cols'] = [{ wch: 10 }, { wch: 14 }, { wch: 20 }, { wch: 14 }, { wch: 50 }];
+        XLSX.utils.book_append_sheet(wb, ws, `CNPJ ${r.cnpj}`);
+      }
+
+      const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+      return new Blob([out], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // MAIN PIPELINE
+    // ═══════════════════════════════════════════════════════════════
+    async function runPipeline() {
+      id('btn-run').disabled = true;
+      id('sec-prog').style.display = 'block';
+      id('log-box').innerHTML = '';
+      setStep(2);
+
       try {
-        setProgress(78 + (ti / results.length) * 14, `Gerando CR CNPJ ${cr.cnpj}…`);
-        // Authorized rows only, sorted by NF number
-        const auth = (exData[cr.cnpj] || []).filter(r => r.sit === 'Autorizado').sort((a,b) => a.nfNum - b.nfNum);
-        const blob = await fillTemplate(tmpl, auth);
-        // Infer output filename from first authorized date
-        const firstDate = auth[0]?.date || '';
-        const mm = firstDate.slice(3,5) || '??';
-        const yyyy = firstDate.slice(6,10) || '????';
-        const outName = tmpl.name.replace(/_\d{2}_\d{4}\.docx$/i, `_${mm}_${yyyy}.docx`);
-        outputFiles.push({ name: outName, blob, cnpj: cr.cnpj });
-        lg(`  ✅ ${outName} (${auth.length} NFs)`, 'ok');
-      } catch(e) {
-        lg(`  ❌ Erro CNPJ ${cr.cnpj}: ${e.message}`, 'err');
+        // 1 ── Parse Excel ──────────────────────────────────────────
+        setProgress(5, 'Lendo arquivo Excel…');
+        lg('📊 Lendo relatório Excel…');
+        const exData = await parseExcel(S.excel);
+        const cnpjs = Object.keys(exData);
+        lg(`✅ Excel lido: ${cnpjs.map(c => `CNPJ ${c} (${exData[c].filter(r => r.sit === 'Autorizado').length} autorizadas)`).join(', ')}`, 'ok');
+        setProgress(12, 'Excel processado');
+
+        // 2 ── Process ZIPs ─────────────────────────────────────────
+        const allPdf = {}; // { cnpj: { nfNum: data } }
+        const zipList = Object.entries(S.zips);
+        let zi = 0;
+
+        for (const [cnpj, zipFile] of zipList) {
+          lg(`📦 Extraindo ZIP CNPJ ${cnpj}: ${zipFile.name}`);
+          const zipData = await JSZip.loadAsync(await zipFile.arrayBuffer());
+          const pdfCount = Object.keys(zipData.files).filter(n => n.toLowerCase().endsWith('.pdf')).length;
+          lg(`  → ${pdfCount} PDFs encontrados`);
+
+          const BASE = 12 + (zi / zipList.length) * 58;
+          const RANGE = 58 / zipList.length;
+
+          allPdf[cnpj] = await processPdfs(zipData, cnpj, (done, total) => {
+            setProgress(BASE + (done / total) * RANGE, `CNPJ ${cnpj}: ${done}/${total} PDFs`);
+          });
+          lg(`  → ${Object.keys(allPdf[cnpj]).length} PDFs processados`, 'ok');
+          zi++;
+        }
+
+        // 3 ── Validate ─────────────────────────────────────────────
+        setProgress(72, 'Validando notas fiscais…');
+        lg('🔍 Validando…');
+
+        const results = [];
+        let totalOk = 0, totalIssues = 0, grandTotal = 0;
+
+        for (const cnpj of cnpjs) {
+          const authorized = (exData[cnpj] || []).filter(r => r.sit === 'Autorizado');
+          const inut = (exData[cnpj] || []).filter(r => r.sit !== 'Autorizado');
+          const pdfMap = allPdf[cnpj] || {};
+          const cr = { cnpj, rows: [], ok: 0, issues: 0, total: 0 };
+
+          for (const exRow of authorized) {
+            const pdf = pdfMap[exRow.nfNum];
+            if (!pdf) {
+              cr.rows.push({ ...exRow, status: 'PDF_AUSENTE', obs: 'PDF não encontrado no ZIP' });
+              cr.issues++; totalIssues++;
+              continue;
+            }
+            const errs = [];
+            if (pdf.date && exRow.date && pdf.date !== exRow.date)
+              errs.push(`Data: Excel=${exRow.date} PDF=${pdf.date}`);
+            if (pdf.total !== null && Math.abs(pdf.total - exRow.total) > 0.05)
+              errs.push(`Valor: Excel=${fmtBRL(exRow.total)} PDF=${fmtBRL(pdf.total)}`);
+
+            if (errs.length) {
+              cr.rows.push({ ...exRow, status: 'DIVERGENCIA', obs: errs.join(' | ') });
+              cr.issues++; totalIssues++;
+            } else {
+              cr.rows.push({ ...exRow, status: 'OK', obs: 'Validado' });
+              cr.ok++; totalOk++;
+            }
+            cr.total += exRow.total;
+            grandTotal += exRow.total;
+          }
+
+          // Extra PDFs (in ZIP but not authorized in Excel)
+          const authSet = new Set(authorized.map(r => r.nfNum));
+          for (const nfNum of Object.keys(pdfMap).map(Number)) {
+            if (!authSet.has(nfNum)) {
+              cr.rows.push({
+                nfNum, date: pdfMap[nfNum].date || '—', total: pdfMap[nfNum].total || 0,
+                sit: '—', status: 'PDF_EXTRA', obs: 'PDF no ZIP mas NF não Autorizada no Excel'
+              });
+              cr.issues++; totalIssues++;
+            }
+          }
+
+          // Inutilized (informational)
+          for (const r of inut) {
+            const isNonSale = r.sit && r.sit.includes('Não é Venda');
+            const obsMsg = isNonSale ? `Natureza: ${r.natOp || 'N/A'}` : `NF ${r.sit} – não incluída no CR`;
+            cr.rows.push({ ...r, status: `INFO_${r.sit.toUpperCase().replace(/ /g, '_')}`, obs: obsMsg });
+          }
+
+          const flag = cr.issues === 0 ? '' : ' ⚠️';
+          lg(`  CNPJ ${cnpj}: ${cr.ok}/${authorized.length} OK${flag ? ` | ${cr.issues} alertas` : ''}`, cr.issues === 0 ? 'ok' : 'warn');
+          results.push(cr);
+        }
+
+        // 4 ── Fill Word templates ──────────────────────────────────
+        setProgress(78, 'Preenchendo templates Word…');
+        lg('📝 Gerando Certificados de Recebimento…');
+
+        const outputFiles = [];
+        let ti = 0;
+        for (const cr of results) {
+          const tmpl = S.tmpls[cr.cnpj];
+          if (!tmpl) {
+            lg(`  ⚠️ CNPJ ${cr.cnpj}: template não carregado, pulando`, 'warn');
+            continue;
+          }
+          try {
+            setProgress(78 + (ti / results.length) * 14, `Gerando CR CNPJ ${cr.cnpj}…`);
+            // Authorized rows only, sorted by NF number
+            const auth = (exData[cr.cnpj] || []).filter(r => r.sit === 'Autorizado').sort((a, b) => a.nfNum - b.nfNum);
+            const blob = await fillTemplate(tmpl, auth);
+            // Infer output filename from first authorized date
+            const firstDate = auth[0]?.date || '';
+            const mm = firstDate.slice(3, 5) || '??';
+            const yyyy = firstDate.slice(6, 10) || '????';
+            const outName = tmpl.name.replace(/_\d{2}_\d{4}\.docx$/i, `_${mm}_${yyyy}.docx`);
+            outputFiles.push({ name: outName, blob, cnpj: cr.cnpj });
+            lg(`  ✅ ${outName} (${auth.length} NFs)`, 'ok');
+          } catch (e) {
+            lg(`  ❌ Erro CNPJ ${cr.cnpj}: ${e.message}`, 'err');
+          }
+          ti++;
+        }
+
+        // 5 ── Validation report ────────────────────────────────────
+        setProgress(94, 'Gerando relatório Excel…');
+        const rptBlob = makeReport(results);
+        outputFiles.push({ name: 'Relatorio_Validacao.xlsx', blob: rptBlob, type: 'report' });
+        lg('✅ Relatório de validação gerado', 'ok');
+
+        setProgress(100, `Concluído! ${totalOk} NFs validadas, ${totalIssues} alertas.`);
+        lg(`\n🎉 Processamento concluído. ${totalOk} NFs OK • ${totalIssues} alertas • Total R$ ${fmtBRL(grandTotal)}`, 'ok');
+
+        S.res = { results, outputFiles, totalOk, totalIssues, grandTotal };
+        renderResults();
+        setStep(3);
+
+      } catch (err) {
+        lg(`❌ ERRO: ${err.message}`, 'err');
+        console.error(err);
+        id('btn-run').disabled = false;
       }
-      ti++;
     }
 
-    // 5 ── Validation report ────────────────────────────────────
-    setProgress(94, 'Gerando relatório Excel…');
-    const rptBlob = makeReport(results);
-    outputFiles.push({ name: 'Relatorio_Validacao.xlsx', blob: rptBlob, type: 'report' });
-    lg('✅ Relatório de validação gerado', 'ok');
+    // ═══════════════════════════════════════════════════════════════
+    // RENDER RESULTS
+    // ═══════════════════════════════════════════════════════════════
+    function renderResults() {
+      const { results, outputFiles, totalOk, totalIssues, grandTotal } = S.res;
 
-    setProgress(100, `Concluído! ${totalOk} NFs validadas, ${totalIssues} alertas.`);
-    lg(`\n🎉 Processamento concluído. ${totalOk} NFs OK • ${totalIssues} alertas • Total R$ ${fmtBRL(grandTotal)}`, 'ok');
-
-    S.res = { results, outputFiles, totalOk, totalIssues, grandTotal };
-    renderResults();
-    setStep(3);
-
-  } catch (err) {
-    lg(`❌ ERRO: ${err.message}`, 'err');
-    console.error(err);
-    id('btn-run').disabled = false;
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════
-// RENDER RESULTS
-// ═══════════════════════════════════════════════════════════════
-function renderResults() {
-  const { results, outputFiles, totalOk, totalIssues, grandTotal } = S.res;
-
-  // Stats
-  id('stats').innerHTML = `
-    <div class="stat ${totalIssues===0?'s-ok':'s-warn'}">
+      // Stats
+      id('stats').innerHTML = `
+    <div class="stat ${totalIssues === 0 ? 's-ok' : 's-warn'}">
       <div class="stat-lbl">NFs Validadas</div>
-      <div class="stat-val" style="color:${totalIssues===0?'var(--green)':'var(--yellow)'}">${totalOk}</div>
+      <div class="stat-val" style="color:${totalIssues === 0 ? 'var(--green)' : 'var(--yellow)'}">${totalOk}</div>
     </div>
-    <div class="stat ${totalIssues===0?'s-ok':'s-warn'}">
+    <div class="stat ${totalIssues === 0 ? 's-ok' : 's-warn'}">
       <div class="stat-lbl">Alertas</div>
-      <div class="stat-val" style="color:${totalIssues===0?'var(--green)':'var(--yellow)'}">${totalIssues}</div>
+      <div class="stat-val" style="color:${totalIssues === 0 ? 'var(--green)' : 'var(--yellow)'}">${totalIssues}</div>
     </div>
     <div class="stat s-info">
       <div class="stat-lbl">Total (R$)</div>
       <div class="stat-val" style="font-size:1.1rem;color:var(--accent)">R$ ${fmtBRL(grandTotal)}</div>
     </div>`;
 
-  // Per-CNPJ details
-  id('cnpj-details').innerHTML = results.map(r => {
-    const auth = r.rows.filter(x => !x.status.startsWith('INFO_'));
-    const icon = r.issues === 0 ? '✅' : '⚠️';
-    const rows = auth.map(row => {
-      const [bc, lbl] =
-        row.status === 'OK'          ? ['b-ok',  '✅ OK'] :
-        row.status === 'PDF_AUSENTE' ? ['b-err', '❌ PDF Ausente'] :
-        row.status === 'PDF_EXTRA'   ? ['b-warn','⚠️ PDF Extra'] :
-        row.status === 'DIVERGENCIA' ? ['b-warn','⚠️ Divergência'] :
-        ['b-info', row.status];
-      return `<tr>
+      // Per-CNPJ details
+      id('cnpj-details').innerHTML = results.map(r => {
+        const auth = r.rows.filter(x => !x.status.startsWith('INFO_'));
+        const icon = r.issues === 0 ? '✅' : '⚠️';
+        const rows = auth.map(row => {
+          const [bc, lbl] =
+            row.status === 'OK' ? ['b-ok', '✅ OK'] :
+              row.status === 'PDF_AUSENTE' ? ['b-err', '❌ PDF Ausente'] :
+                row.status === 'PDF_EXTRA' ? ['b-warn', '⚠️ PDF Extra'] :
+                  row.status === 'DIVERGENCIA' ? ['b-warn', '⚠️ Divergência'] :
+                    ['b-info', row.status];
+          return `<tr>
         <td style="font-weight:700">${row.nfNum}</td>
         <td>${row.date}</td>
         <td style="text-align:right;font-family:monospace">${fmtBRL(row.total)}</td>
         <td><span class="badge ${bc}">${lbl}</span></td>
         <td style="color:var(--muted);font-size:.76rem">${row.obs}</td>
       </tr>`;
-    }).join('');
-    return `
+        }).join('');
+        return `
     <details style="margin-bottom:8px">
-      <summary>${icon} CNPJ ${r.cnpj}: ${r.ok}/${auth.filter(x=>x.sit!=='—').length} NFs OK &nbsp;|&nbsp; Total R$ ${fmtBRL(r.total)}</summary>
+      <summary>${icon} CNPJ ${r.cnpj}: ${r.ok}/${auth.filter(x => x.sit !== '—').length} NFs OK &nbsp;|&nbsp; Total R$ ${fmtBRL(r.total)}</summary>
       <div class="ovf" style="margin-top:8px">
         <table class="tbl">
           <thead><tr><th>Nº NF</th><th>Data</th><th>Valor (R$)</th><th>Status</th><th>Observação</th></tr></thead>
@@ -746,72 +1125,73 @@ function renderResults() {
         </table>
       </div>
     </details>`;
-  }).join('');
+      }).join('');
 
-  // Download buttons
-  const crFiles = outputFiles.filter(f => f.type !== 'report');
-  const rpt = outputFiles.find(f => f.type === 'report');
-  let dlHtml = '';
-  for (const f of crFiles) {
-    dlHtml += `<div class="dl-btn" onclick="dlFile('${f.name}')">
+      // Download buttons
+      const crFiles = outputFiles.filter(f => f.type !== 'report');
+      const rpt = outputFiles.find(f => f.type === 'report');
+      let dlHtml = '';
+      for (const f of crFiles) {
+        dlHtml += `<div class="dl-btn" onclick="dlFile('${f.name}')">
       <span style="font-size:22px">📝</span>
       <div><div style="font-weight:700">${f.name}</div>
       <div style="font-size:.73rem;color:var(--muted)">Certificado de Recebimento · CNPJ ${f.cnpj}</div></div>
     </div>`;
-  }
-  if (rpt) {
-    dlHtml += `<div class="dl-btn" onclick="dlFile('${rpt.name}')">
+      }
+      if (rpt) {
+        dlHtml += `<div class="dl-btn" onclick="dlFile('${rpt.name}')">
       <span style="font-size:22px">📊</span>
       <div><div style="font-weight:700">${rpt.name}</div>
       <div style="font-size:.73rem;color:var(--muted)">Relatório de validação</div></div>
     </div>`;
-  }
-  dlHtml += `<div class="dl-btn dl-all" onclick="dlAll()">
+      }
+      dlHtml += `<div class="dl-btn dl-all" onclick="dlAll()">
     <span style="font-size:22px">⬇️</span>
     <div>Baixar Todos (${outputFiles.length} arquivos em ZIP)</div>
   </div>`;
-  id('dl-grid').innerHTML = dlHtml;
+      id('dl-grid').innerHTML = dlHtml;
 
-  id('sec-upload').style.display = 'none';
-  id('sec-results').style.display = 'block';
-}
+      id('sec-upload').style.display = 'none';
+      id('sec-results').style.display = 'block';
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// DOWNLOAD
-// ═══════════════════════════════════════════════════════════════
-function dlFile(name) {
-  const f = S.res.outputFiles.find(x => x.name === name);
-  if (!f) return;
-  const url = URL.createObjectURL(f.blob);
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  URL.revokeObjectURL(url);
-}
+    // ═══════════════════════════════════════════════════════════════
+    // DOWNLOAD
+    // ═══════════════════════════════════════════════════════════════
+    function dlFile(name) {
+      const f = S.res.outputFiles.find(x => x.name === name);
+      if (!f) return;
+      const url = URL.createObjectURL(f.blob);
+      Object.assign(document.createElement('a'), { href: url, download: name }).click();
+      URL.revokeObjectURL(url);
+    }
 
-async function dlAll() {
-  const zip = new JSZip();
-  for (const f of S.res.outputFiles) zip.file(f.name, f.blob);
-  const blob = await zip.generateAsync({ type: 'blob' });
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement('a'), { href: url, download: 'CR_Resultados.zip' }).click();
-  URL.revokeObjectURL(url);
-}
+    async function dlAll() {
+      const zip = new JSZip();
+      for (const f of S.res.outputFiles) zip.file(f.name, f.blob);
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), { href: url, download: 'CR_Resultados.zip' }).click();
+      URL.revokeObjectURL(url);
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// RESET
-// ═══════════════════════════════════════════════════════════════
-function resetApp() {
-  S = { excel: null, zips: {}, tmpls: {}, res: null };
-  id('sec-upload').style.display   = 'block';
-  id('sec-results').style.display  = 'none';
-  id('sec-prog').style.display     = 'none';
-  id('btn-run').disabled = true;
-  id('nm-excel').textContent = 'Clique ou arraste o arquivo aqui';
-  id('ico-excel').textContent = '📄';
-  ['z-excel','z-zips','z-tmpl'].forEach(i => id(i).classList.remove('ok'));
-  ['zip-chips','tmpl-chips'].forEach(i => id(i).innerHTML = '');
-  id('log-box').innerHTML = '';
-  setStep(1);
-}
-</script>
+    // ═══════════════════════════════════════════════════════════════
+    // RESET
+    // ═══════════════════════════════════════════════════════════════
+    function resetApp() {
+      S = { excel: null, zips: {}, tmpls: {}, res: null };
+      id('sec-upload').style.display = 'block';
+      id('sec-results').style.display = 'none';
+      id('sec-prog').style.display = 'none';
+      id('btn-run').disabled = true;
+      id('nm-excel').textContent = 'Clique ou arraste o arquivo aqui';
+      id('ico-excel').textContent = '📄';
+      ['z-excel', 'z-zips', 'z-tmpl'].forEach(i => id(i).classList.remove('ok'));
+      ['zip-chips', 'tmpl-chips'].forEach(i => id(i).innerHTML = '');
+      id('log-box').innerHTML = '';
+      setStep(1);
+    }
+  </script>
 </body>
+
 </html>
