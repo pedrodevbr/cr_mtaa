@@ -19,19 +19,61 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Custom CSS ────────────────────────────────────────────────────────────────
+# ── Custom CSS  (paleta Itaipu Binacional) ────────────────────────────────────
+# Cores institucionais: azul profundo #003DA5 · azul médio #0066B3 · verde #00A651
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] { background: #0f1923; }
-[data-testid="stSidebar"]          { background: #0d2137; border-right: 1px solid #2a3f55; }
-[data-testid="stHeader"]           { background: #0d2137; border-bottom: 1px solid #2a3f55; }
+/* ── Fundo principal: branco institucional ── */
+[data-testid="stAppViewContainer"] { background: #F4F8FC; }
+[data-testid="stHeader"]           { background: #003DA5; border-bottom: 2px solid #0055BF; }
+
+/* ── Sidebar: azul profundo Itaipu ── */
+[data-testid="stSidebar"] {
+    background: #003DA5;
+    border-right: 2px solid #0055BF;
+}
+[data-testid="stSidebar"] * { color: #FFFFFF !important; }
+[data-testid="stSidebar"] .stTextInput input {
+    background: #0050C8; color: #fff; border: 1px solid #4d8fe0;
+}
+[data-testid="stSidebar"] hr { border-color: #4d8fe0; }
+
+/* ── Tipografia ── */
 .block-container { padding-top: 1.5rem; }
-h1 { color: #00a8e8 !important; }
-h2, h3 { color: #dde8f2 !important; }
-.stTabs [data-baseweb="tab-list"] { gap: 8px; }
-.stTabs [data-baseweb="tab"] { background: #1a2634; border-radius: 6px; color: #7a90a8; }
-.stTabs [aria-selected="true"] { background: #00a8e8 !important; color: white !important; }
-div[data-testid="stMetricValue"] { font-size: 2rem; }
+h1 { color: #003DA5 !important; }
+h2, h3 { color: #003DA5 !important; }
+p, li, label { color: #1a1a2e; }
+
+/* ── Abas ── */
+.stTabs [data-baseweb="tab-list"] { gap: 8px; border-bottom: 2px solid #003DA5; }
+.stTabs [data-baseweb="tab"] {
+    background: #E8F0FA; border-radius: 6px 6px 0 0;
+    color: #003DA5; font-weight: 600;
+}
+.stTabs [aria-selected="true"] {
+    background: #003DA5 !important; color: #FFFFFF !important;
+}
+
+/* ── Métricas ── */
+div[data-testid="stMetricValue"] { font-size: 2rem; color: #003DA5; }
+div[data-testid="stMetricLabel"] { color: #0066B3; }
+
+/* ── Botão primário: verde Itaipu ── */
+.stButton > button[kind="primary"] {
+    background: #00A651; border: none; color: #fff; font-weight: 700;
+}
+.stButton > button[kind="primary"]:hover { background: #008A44; }
+
+/* ── Botão secundário ── */
+.stButton > button:not([kind="primary"]) {
+    border: 2px solid #003DA5; color: #003DA5;
+}
+.stButton > button:not([kind="primary"]):hover {
+    background: #003DA5; color: #fff;
+}
+
+/* ── Cards / containers ── */
+[data-testid="stExpander"] { border: 1px solid #C5D9F2; border-radius: 8px; }
 </style>
 """, unsafe_allow_html=True)
 
